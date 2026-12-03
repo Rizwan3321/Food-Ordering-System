@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html><head><title>Cart</title><link rel="stylesheet" href="css/style.css"></head>
+<body>
+
+<nav>
+  <h2>🍔 FOODUP LAYYAH</h2>
+  <div>
+    <a href="index.html">Home</a>
+    <a href="menu.html">Menu</a>
+    <a href="cart.html">🛒 Cart</a>
+  </div>
+</nav>
+
+<div class="box"><h2>Your Cart</h2><div id="items"></div><h3 id="total"></h3>
+<input id="name" placeholder="Your Name">
+<input id="phone" placeholder="Phone Number">
+<input id="address" placeholder="Full Address">
+<button class="btn" style="width:100%" onclick="order()">Place Order</button></div>
+<script>
+let cart=JSON.parse(localStorage.getItem('cart')||'[]');
+let total=cart.reduce((s,f)=>s+f.price,0);
+document.getElementById('items').innerHTML=cart.map(f=>`<p>${f.name} - Rs ${f.price}</p>`).join('')||'<p>Cart Empty</p>';
+document.getElementById('total').innerText='Total: Rs '+total;
+async function order(){
+  await fetch('/api/orders/place',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customerName:document.getElementById('name').value,phone:document.getElementById('phone').value,address:document.getElementById('address').value,items:cart,totalAmount:total})});
+  alert('Order Placed!');
+  localStorage.removeItem('cart');
+  location.href='index.html';
+}
+</script>
+</body></html>

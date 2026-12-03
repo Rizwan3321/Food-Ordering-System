@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Register - FOOD UP LAYYAH</title>
+<style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#fff7ed;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:15px}.box{background:#fff;width:380px;padding:25px;border-radius:15px;box-shadow:0 5px 20px rgba(0,0,0,0.1)}h1{text-align:center;color:#d92d20}label{font-weight:bold;font-size:14px;display:block;margin-top:12px}input{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-top:5px}.pass-box{position:relative}.eye{position:absolute;right:10px;top:10px;font-size:20px;cursor:pointer;background:none;border:none}.btn{width:100%;padding:13px;background:#d92d20;color:#fff;border:none;border-radius:8px;font-weight:bold;margin-top:20px;cursor:pointer}.msg{margin-top:12px;text-align:center;font-weight:bold}.success{color:green}.error{color:red}</style>
+</head>
+<body>
+<div class="box">
+  <h1>🍔 FOOD UP LAYYAH</h1><p style="text-align:center;color:#666;margin:8px 0 15px">Create New Account</p>
+  <label>Name</label><input type="text" id="regName" placeholder="Ali Khan">
+  <label>Mobile Number</label><input type="text" id="regPhone" placeholder="0300-1234567">
+  <label>Password</label><div class="pass-box"><input type="password" id="regPass" placeholder="Password"><button class="eye" onclick="togglePass('regPass',this)">👁️</button></div>
+  <button class="btn" onclick="doRegister()">✅ Register</button>
+  <div class="msg" id="regMsg"></div>
+  <p style="text-align:center;margin-top:15px">Account is already Exist? <a href="login.html">Login</a></p>
+</div>
+<script>
+function togglePass(id,btn){let i=document.getElementById(id);if(i.type==="password"){i.type="text";btn.innerText="🙈"}else{i.type="password";btn.innerText="👁️"}}
+function doRegister(){
+  let name=document.getElementById("regName").value.trim();
+  let phone=document.getElementById("regPhone").value.trim();
+  let pass=document.getElementById("regPass").value.trim();
+  let msg=document.getElementById("regMsg");
+  if(!name||!phone||!pass){msg.innerText="❌ Please complete all required fields!";msg.className="msg error";return;}
+  let users=JSON.parse(localStorage.getItem("foodup_users")||"{}");
+  if(users[phone]){msg.innerText="❌ The number is already exist.";msg.className="msg error";return;}
+  users[phone]={name:name,pass:pass};
+  localStorage.setItem("foodup_users",JSON.stringify(users));
+  msg.innerText="✅ Registered Successfully";msg.className="msg success";
+  setTimeout(()=>{ window.location.href="login.html?new="+phone; },1000);
+}
+</script>
+</body>
+</html>

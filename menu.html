@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>FOODUP LAYYAH - Menu</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  font-family: Arial;
+  background: #fff8f0;
+  margin: 0;
+}
+
+nav {
+  background: #ff4d00;
+  color: white;
+  padding: 15px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  margin-left: 20px;
+  font-weight: bold;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(250px,1fr));
+  gap: 20px;
+  padding: 30px;
+}
+
+.card {
+  background: white;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 4px 10px #ddd;
+  text-align: center;
+  padding-bottom: 20px;
+}
+
+.card img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+}
+
+.btn {
+  background: #ff4d00;
+  color: white;
+  border: none;
+  padding: 12px 25px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.btn:hover {
+  background: #cc3d00;
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+  <h2>🍔 FOODUP LAYYAH</h2>
+  <div>
+    <a href="index.html">Home</a>
+    <a href="menu.html">Menu</a>
+    <a href="cart.html">🛒 Cart</a>
+  </div>
+</nav>
+
+<h1 style="text-align:center;">Our Menu</h1>
+
+<div class="grid" id="foodList">
+  <p>Loading Foods...</p>
+</div>
+
+<script>
+
+async function loadFoods() {
+  try {
+    const res = await fetch('/api/foods');
+
+    if (!res.ok) {
+      throw new Error("Food API error");
+    }
+
+    const foods = await res.json();
+
+    window.allFoods = foods;
+
+    if (foods.length === 0) {
+      document.getElementById('foodList').innerHTML =
+        "<h3>No Food Available Yet!</h3>";
+      return;
+    }
+
+    document.getElementById('foodList').innerHTML =
+      foods.map(f => `
+        <div class="card">
+          <img src="${f.image}" alt="${f.name}">
+
+          <h3>${f.name}</h3>
+
+          <p style="color:#ff4d00;font-weight:bold;">
+            Rs ${f.price} | ${f.category}
+          </p>
+
+       <button
+  style="display:block !important;
+  background:#ff4d00 !important;
+  color:white !important;
+  padding:12px 25px !important;
+  margin:15px auto !important;
+  border:none !important;
+  border-radius:25px !important;
+  cursor:pointer !important;"
+  onclick="addToCart('${f._id}')">
+  SELECT FOOD 🛒
+</button>
+        </div>
+      `).join('');
+
+  } catch (error) {
+    document.getElementById('foodList').innerHTML =
+      "<p>Unable to load food. Please check server and Food API.</p>";
+    console.error(error);
+  }
+}
+
+function addToCart(id) {
+  let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+
+  let food = window.allFoods.find(f => f._id === id);
+
+  if (!food) {
+    alert("Food not found!");
+    return;
+  }
+
+  cart.push(food);
+
+  localStorage.setItem('cart', JSON.stringify(cart));
+
+  alert(food.name + " Added to Cart!");
+
+}
+
+loadFoods();
+
+</script>
+
+</body>
+</html>

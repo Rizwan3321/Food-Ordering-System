@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FOOD UP LAYYAH - Complete Menu</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#fff7ed}
+header{background:#d92d20;color:#fff;padding:12px 15px;position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:20px}
+.cart-btn{background:#fff;color:#d92d20;border:none;padding:10px 16px;border-radius:30px;font-weight:bold;cursor:pointer}
+.cart-count{background:#ffd700;padding:2px 7px;border-radius:50%;margin-left:5px}
+.hero{background:#111;color:#fff;text-align:center;padding:22px 15px}
+.hero h2{color:#ffd700}
+.section{max-width:1150px;margin:auto;padding:20px 15px}
+.section h2{font-size:22px;border-left:6px solid #d92d20;padding-left:10px;margin-bottom:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{background:#fff;border-radius:12px;padding:15px;box-shadow:0 2px 8px rgba(0,0,0,0.07)}
+.card h3{font-size:17px}
+.card p{font-size:13px;color:#666;margin:6px 0}
+.price{font-size:19px;font-weight:bold;color:#d92d20;margin:8px 0}
+label{font-size:13px;font-weight:bold;display:block;margin-top:8px}
+select{width:100%;padding:9px;border:1px solid #ddd;border-radius:8px;margin-top:4px;background:#f9f9f9}
+.qty{display:flex;gap:8px;align-items:center;margin-top:10px}
+.qty button{width:32px;height:32px;border-radius:50%;border:1px solid #ddd;background:#eee;font-size:18px;cursor:pointer}
+.btn{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:10px;font-size:15px}
+.btn-cart{background:#111;color:#fff}
+.btn-wa{background:#25D366;color:#fff}
+.deal{border:2px dashed #d92d20;background:#fffbe6}
+.cart-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:200}
+.cart-drawer{display:none;position:fixed;top:0;right:0;width:390px;max-width:95%;height:100%;background:#fff;z-index:201;padding:20px;overflow-y:auto}
+.cart-drawer.open,.cart-overlay.open{display:block}
+.cart-item{border-bottom:1px solid #eee;padding:12px 0;display:flex;justify-content:space-between;gap:10px}
+.remove{color:red;background:none;border:none;cursor:pointer}
+.total-box{background:#fff3cd;padding:15px;border-radius:10px;margin-top:15px;text-align:center}
+input{width:100%;padding:11px;border:1px solid #ddd;border-radius:8px;margin-top:8px}
+footer{background:#111;color:#fff;text-align:center;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>🍔 FOOD UP LAYYAH</h1><span id="userName" style="font-size:13px">Welcome Guest</span></div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <button onclick="goLogin()" id="loginBtn" style="background:#ffd700;border:none;padding:9px 14px;border-radius:20px;font-weight:bold;cursor:pointer">Login</button>
+    <button onclick="doLogout()" id="logoutBtn" style="display:none;background:#fff;color:red;border:none;padding:9px 14px;border-radius:20px;font-weight:bold;cursor:pointer">Logout</button>
+    <button class="cart-btn" onclick="openCart()">🛒 Cart <span class="cart-count" id="cartCount">0</span></button>
+  </div>
+</header>
+<div class="hero">
+  <h2>BIRTHDAY DEAL - Rs. 4800/- ONLY</h2>
+  <p>2 Large Pizza + 20 Hot Wings + 1 1.5 Ltr Drink + 1 Gift FREE</p>
+  <p style="font-size:13px;margin-top:6px">Order: 0304-8763901 | Birthday Booking: 0304-8763901</p>
+  <p id="netStatus" style="font-size:12px;margin-top:8px;color:#ffd700">Connecting...</p>
+</div>
+<div class="section"><h2>🔥 DEALS</h2><div class="grid" id="deals"><p>Loading...</p></div></div>
+<div class="section"><h2>🍕 PIZZA</h2><div class="grid" id="pizza"><p>Loading...</p></div></div>
+<div class="section"><h2>🍔 BURGERS</h2><div class="grid" id="burgers"><p>Loading...</p></div></div>
+<div class="section"><h2>🥪 SANDWICHES</h2><div class="grid" id="sandwiches"><p>Loading...</p></div></div>
+<div class="section"><h2>🍟 SNACKS / FRIES</h2><div class="grid" id="snacks"><p>Loading...</p></div></div>
+<div class="section"><h2>🍗 FRIED CHICKEN</h2><div class="grid" id="fried"><p>Loading...</p></div></div>
+<div class="section"><h2>🍝 PASTA</h2><div class="grid" id="pasta"><p>Loading...</p></div></div>
+<div class="section"><h2>🥤 DRINKS</h2><div class="grid" id="drinks"><p>Loading...</p></div></div>
+<div class="cart-overlay" id="overlay" onclick="closeCart()"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div style="display:flex;justify-content:space-between"><h2>🛒 Your Cart</h2><button onclick="closeCart()" style="border:none;background:#eee;padding:8px 12px;border-radius:50%;cursor:pointer">✖</button></div>
+  <div id="cartItems" style="margin-top:10px"></div>
+  <div id="cartEmpty" style="text-align:center;color:#888;margin-top:30px">Cart is empty.<br>Add something 😋</div>
+  <div id="checkoutBox" style="display:none">
+    <input type="text" id="custName" placeholder="Your Name*">
+    <input type="text" id="custAddress" placeholder=" Address *">
+    <input type="text" id="custPhone" placeholder="Mobile Number *">
+    <div class="total-box"><p>Total Items: <b id="totalItems">0</b></p><h3>Total: Rs. <span id="totalPrice">0</span>/-</h3></div>
+    <button class="btn btn-wa" onclick="checkoutWhatsApp()">✅ Order-Now</button>
+    <button class="btn" style="background:#eee" onclick="clearCart()">🗑️ Clear Cart </button>
+  </div>
+</div>
+<footer><h3>FOOD UP LAYYAH</h3><p>Order: 0304-8763901 | Birthday Booking: 0304-8763901</p><p>Fast Home Delivery in Layyah</p></footer>
+<script>
+function checkLogin(){
+  let phone = localStorage.getItem("foodup_loggedin");
+  let users = JSON.parse(localStorage.getItem("foodup_users") || "{}");
+  if(phone && users[phone]){ document.getElementById("userName").innerText = "Welcome, " + users[phone].name + " 👋"; document.getElementById("loginBtn").style.display = "none"; document.getElementById("logoutBtn").style.display = "block"; }
+  else { document.getElementById("userName").innerText = "Welcome Guest - Start Login and Order Now"; document.getElementById("loginBtn").style.display = "block"; document.getElementById("logoutBtn").style.display = "none"; }
+}
+function goLogin(){ window.location.href = "login.html"; }
+function doLogout(){ localStorage.removeItem("foodup_loggedin"); checkLogin(); alert("Logout ho gaya!"); }
+checkLogin();
+let cart = JSON.parse(localStorage.getItem('foodup_cart') || '[]');
+let ALL_ITEMS = [];
+let firebaseLoaded = false;
+const PIZZA_FLAVORS = ["Chicken Tikka","Chicken Fajita","Cheese Lover","BBQ Blast","Chicken Supreme","Malai Boti","Pepperoni","Veggie Special","Hot & Spicy"];
+// BACKUP MENU - Agar Firebase na chale to ye dikhega
+const BACKUP_MENU = [
+  {name:"Birthday Deal - 2 Large Pizza, 20 Hot Wings, 1.5 Ltr Drink + Gift", price:"4800", category:"Deals", flavors:"Chicken Tikka,Chicken Fajita,Cheese Lover,BBQ Blast"},
+  {name:"Yari Deal - 1 Medium Pizza, 1 Zinger, 5 Nuggets, 5 Hot Wings, 1 Fries, 1 Ltr Drink", price:"2450", category:"Deals", flavors:"Chicken Tikka,Chicken Fajita,Cheese Lover"},
+  {name:"Student Deal - 1 Small Pizza, 1 Zinger, 1 Fries, 0.5 Ltr Drink", price:"1200", category:"Deals", flavors:"Chicken Tikka,Chicken Fajita,Cheese Lover"},
+  {name:"Pizza Party - 2 Large Pizza, 1.5 Ltr Drink", price:"3200", category:"Deals", flavors:"Chicken Tikka,Chicken Fajita,Cheese Lover"},
+  {name:"Zinger Party - 5 Zinger Burger, 1 Family Fries, 5 Wings, 1.5 Ltr Drink", price:"2650", category:"Deals", flavors:"Classic Zinger,Cheesy Zinger,Spicy Zinger"},
+  {name:"Foodup Plater - 3 Hot Wings, 3 Nuggets, 3 Donuts, 1 Chicken Piece, 1 Fries", price:"1050", category:"Deals", flavors:"Hot & Spicy,BBQ,Crispy"},
+  {name:"Beef Burger", price:"650", category:"Burgers", flavors:"Classic,Cheese,Double Patty,Spicy Mayo"},
+  {name:"Nawabi Burger", price:"500", category:"Burgers", flavors:"Classic,Cheese,Malai Boti"},
+  {name:"Zinger Burger", price:"370", category:"Burgers", flavors:"Classic,Cheese,Spicy,Garlic Mayo"},
+  {name:"Zinger Burger + Cheese", price:"430", category:"Burgers", flavors:"Cheddar,Mozzarella,Double Cheese"},
+  {name:"Patty Burger", price:"250", category:"Burgers", flavors:"Chicken Patty,Beef Patty,Crispy"},
+  {name:"Zinger Tower Burger", price:"500", category:"Burgers", flavors:"Classic Tower,Cheese Tower,Spicy Tower"},
+  {name:"Zinger Tower Burger with Cheese", price:"600", category:"Burgers", flavors:"Cheddar,Mozzarella,Double Cheese"},
+  {name:"Chapli Burger", price:"300", category:"Burgers", flavors:"Chapli Classic,Chapli Cheese,Chapli Spicy"},
+  {name:"Mighty Burger", price:"500", category:"Burgers", flavors:"Mighty Classic,Mighty Cheese,Mighty Double"},
+  {name:"Khumera Sandwich", price:"700", category:"Sandwiches", flavors:"Chicken,Beef,Cheese,Grilled"},
+  {name:"Club Sandwich", price:"400", category:"Sandwiches", flavors:"Chicken,Egg,Cheese,Grilled"},
+  {name:"Regular Fries", price:"200", category:"Snacks", flavors:"Plain Salted,Masala,Peri Peri,Cheese,Garlic Mayo"},
+  {name:"Large / Family Fries", price:"350", category:"Snacks", flavors:"Plain Salted,Masala,Peri Peri,Cheese,Garlic Mayo"},
+  {name:"Loaded Fries (Small)", price:"500", category:"Snacks", flavors:"Chicken Loaded,Cheese Loaded,Malai Boti Loaded,BBQ Loaded"},
+  {name:"Loaded Fries (Large)", price:"700", category:"Snacks", flavors:"Chicken Loaded,Cheese Loaded,Malai Boti Loaded,BBQ Loaded"},
+  {name:"Dip Sauce / Mayo", price:"50", category:"Snacks", flavors:"Garlic Mayo,Spicy Mayo,Ketchup,BBQ Sauce,Mustard"},
+  {name:"5 Hot Wings", price:"350", category:"Fried Chicken", flavors:"Hot & Spicy,BBQ,Honey Mustard,Peri Peri"},
+  {name:"10 Hot Wings", price:"700", category:"Fried Chicken", flavors:"Hot & Spicy,BBQ,Honey Mustard,Peri Peri"},
+  {name:"5 Nuggets", price:"350", category:"Fried Chicken", flavors:"Chicken Nuggets,Spicy Nuggets,Cheese Nuggets"},
+  {name:"10 Nuggets", price:"700", category:"Fried Chicken", flavors:"Chicken Nuggets,Spicy Nuggets,Cheese Nuggets"},
+  {name:"5 Donuts", price:"350", category:"Fried Chicken", flavors:"Chicken Donuts,Cheese Donuts,Spicy Donuts"},
+  {name:"1 Chicken Piece", price:"260", category:"Fried Chicken", flavors:"Crispy,Spicy,BBQ"},
+  {name:"5 Chicken Fries", price:"300", category:"Fried Chicken", flavors:"Classic,Spicy,Cheesy"},
+  {name:"5 Chicken Popers", price:"300", category:"Fried Chicken", flavors:"Classic,Spicy,Cheese"},
+  {name:"Chicken Bread", price:"650", category:"Fried Chicken", flavors:"Chicken,Cheese Chicken,Malai Boti"},
+  {name:"Doner", price:"750", category:"Fried Chicken", flavors:"Chicken Doner,Beef Doner,Cheese Doner"},
+  {name:"Lazania Pasta (Small)", price:"650", category:"Pasta", flavors:"Chicken Lazania,Cheese Lazania,BBQ Lazania"},
+  {name:"Lazania Pasta (Large)", price:"900", category:"Pasta", flavors:"Chicken Lazania,Cheese Lazania,BBQ Lazania"},
+  {name:"Al Faredo Pasta (Small)", price:"550", category:"Pasta", flavors:"Chicken Al Faredo,Creamy,Cheese"},
+  {name:"Al Faredo Pasta (Large)", price:"750", category:"Pasta", flavors:"Chicken Al Faredo,Creamy,Cheese"},
+  {name:"Crunchy Pasta (Small)", price:"500", category:"Pasta", flavors:"Chicken Crunchy,Cheese Crunchy,Spicy Crunchy"},
+  {name:"Crunchy Pasta (Large)", price:"700", category:"Pasta", flavors:"Chicken Crunchy,Cheese Crunchy,Spicy Crunchy"},
+  {name:"Flaming Pasta (Small)", price:"500", category:"Pasta", flavors:"Chicken Flaming,Spicy Flaming,Cheese Flaming"},
+  {name:"Flaming Pasta (Large)", price:"700", category:"Pasta", flavors:"Chicken Flaming,Spicy Flaming,Cheese Flaming"},
+  {name:"Chicken Tikka Pizza (Small)", price:"750", category:"Pizza", flavors:"Chicken Tikka,Chicken Fajita,Cheese Lover,BBQ Blast"},
+  {name:"Chicken Tikka Pizza (Medium)", price:"1200", category:"Pizza", flavors:"Chicken Tikka,Chicken Fajita,Cheese Lover,BBQ Blast"},
+  {name:"Chicken Tikka Pizza (Large)", price:"1800", category:"Pizza", flavors:"Chicken Tikka,Chicken Fajita,Cheese Lover,BBQ Blast"},
+  {name:"Chicken Fajita Pizza (Small)", price:"800", category:"Pizza", flavors:"Chicken Tikka,Chicken Fajita,Cheese Lover,BBQ Blast"},
+  {name:"Chicken Fajita Pizza (Medium)", price:"1300", category:"Pizza", flavors:"Chicken Tikka,Chicken Fajita,Cheese Lover,BBQ Blast"},
+  {name:"Chicken Fajita Pizza (Large)", price:"1900", category:"Pizza", flavors:"Chicken Tikka,Chicken Fajita,Cheese Lover,BBQ Blast"},
+  {name:"Cheese Lover Pizza (Medium)", price:"1100", category:"Pizza", flavors:"Chicken Tikka,Chicken Fajita,Cheese Lover,BBQ Blast"},
+  {name:"Cold Drink 0.5 Ltr", price:"150", category:"Drinks", flavors:"Pepsi,Coca Cola,7up,Dew"},
+  {name:"Cold Drink 1 Ltr", price:"220", category:"Drinks", flavors:"Pepsi,Coca Cola,7up,Dew"},
+  {name:"Cold Drink 1.5 Ltr", price:"300", category:"Drinks", flavors:"Pepsi,Coca Cola,7up,Dew"},
+];
+function getFlavorsFor(item, key){
+  if(item.flavors){ let arr = item.flavors.split(",").map(s=>s.trim()).filter(Boolean); if(arr.length>0) return arr; }
+  if(key==="pizza" || key==="deals") return PIZZA_FLAVORS;
+  return ["Classic"];
+}
+function card(item, idx, prefix){
+  let flavors = getFlavorsFor(item, prefix).map(f=>`<option>${f}</option>`).join('');
+  return `<div class="card ${prefix==="deals"?'deal':''}">
+    <h3>${item.name}</h3><p>${item.desc||''}</p><div class="price">Rs. ${item.price}/-</div>
+    <label>Select Flavor</label><select id="${prefix}-flavor-${idx}">${flavors}</select>
+    <div class="qty"><button onclick="changeQty('${prefix}-qty-${idx}',-1)">-</button><span>Qty: <span id="${prefix}-qty-${idx}">1</span></span><button onclick="changeQty('${prefix}-qty-${idx}',1)">+</button></div>
+    <button class="btn btn-cart" onclick="addToCartByIndex('${prefix}',${idx})">🛒 Add to Cart</button>
+    <button class="btn btn-wa" onclick="buyNowByIndex('${prefix}',${idx})">⚡ Buy Now</button>
+  </div>`;
+}
+function changeQty(id,d){let el=document.getElementById(id);let v=parseInt(el.innerText)+d;if(v<1)v=1;if(v>20)v=20;el.innerText=v;}
+function getCatId(cat){
+  let c = (cat||"").toLowerCase();
+  if(c.includes("deal")) return "deals";
+  if(c.includes("pizza")) return "pizza";
+  if(c.includes("burger")) return "burgers";
+  if(c.includes("sandwich")) return "sandwiches";
+  if(c.includes("pasta")) return "pasta";
+  if(c.includes("drink")) return "drinks";
+  if(c.includes("snack") || c.includes("fries")) return "snacks";
+  if(c.includes("fried") || c.includes("chicken")) return "fried";
+  return "burgers";
+}
+function renderAll(){
+  let groups = {deals:[],pizza:[],burgers:[],sandwiches:[],snacks:[],fried:[],pasta:[],drinks:[]};
+  ALL_ITEMS.forEach(item=>{ let id = getCatId(item.category); groups[id].push(item); });
+  for(let key in groups){
+    let list = groups[key];
+    let el = document.getElementById(key);
+    if(!el) continue;
+    if(list.length===0){ el.innerHTML="<p>Is category me kuch nahi hai.</p>"; continue; }
+    el.innerHTML = list.map((it,i)=> card(it, i, key)).join('');
+    window["_"+key] = list;
+  }
+}
+function getList(prefix){ return window["_"+prefix] || []; }
+function addToCartByIndex(prefix, idx){
+  let item = getList(prefix)[idx]; if(!item) return;
+  let flavor = document.getElementById(prefix+'-flavor-'+idx).value;
+  let qty = parseInt(document.getElementById(prefix+'-qty-'+idx).innerText);
+  let key = item.name + " - " + flavor;
+  let found = cart.find(i=>i.key===key);
+  if(found) found.qty += qty; else cart.push({key, name: item.name, flavor: flavor, price: item.price, qty: qty});
+  saveCart(); openCart(); alert(item.name + " (" + flavor + ") Cart me add ho gaya! 🛒");
+}
+function buyNowByIndex(prefix, idx){
+  let item = getList(prefix)[idx]; if(!item) return;
+  let flavor = document.getElementById(prefix+'-flavor-'+idx).value;
+  let qty = parseInt(document.getElementById(prefix+'-qty-'+idx).innerText);
+  let msg = `Assalam-o-Alaikum FOOD UP LAYYAH!%0A%0AOrder:%0A${item.name} - Flavor: ${flavor}%0AQty: ${qty}%0ATotal: Rs. ${item.price*qty}%0A%0AName:%0AAddress:`;
+  window.open(`https://wa.me/923048763901?text=${msg}`,'_blank');
+}
+function saveCart(){localStorage.setItem('foodup_cart',JSON.stringify(cart));updateCartUI();}
+function updateCartUI(){
+  let count=cart.reduce((a,b)=>a+b.qty,0); document.getElementById('cartCount').innerText=count;
+  let box=document.getElementById('cartItems');
+  if(cart.length===0){box.innerHTML='';document.getElementById('cartEmpty').style.display='block';document.getElementById('checkoutBox').style.display='none';return;}
+  document.getElementById('cartEmpty').style.display='none';document.getElementById('checkoutBox').style.display='block';
+  let total=0,items=0;
+  box.innerHTML=cart.map((it,i)=>{total+=it.price*it.qty;items+=it.qty;return `<div class="cart-item"><div><b>${it.name}</b><br><small>Flavor: ${it.flavor} | Rs. ${it.price} x ${it.qty} = Rs. ${it.price*it.qty}</small><br><button onclick="changeCartQty(${i},-1)">-</button> ${it.qty} <button onclick="changeCartQty(${i},1)">+</button></div><button class="remove" onclick="removeItem(${i})">Remove ❌</button></div>`}).join('');
+  document.getElementById('totalPrice').innerText=total; document.getElementById('totalItems').innerText=items;
+}
+function changeCartQty(i,d){cart[i].qty+=d;if(cart[i].qty<1)cart.splice(i,1);saveCart();}
+function removeItem(i){cart.splice(i,1);saveCart();}
+function clearCart(){cart=[];saveCart();}
+function openCart(){document.getElementById('cartDrawer').classList.add('open');document.getElementById('overlay').classList.add('open');updateCartUI();}
+function closeCart(){document.getElementById('cartDrawer').classList.remove('open');document.getElementById('overlay').classList.remove('open');}
+function checkoutWhatsApp(){
+  let name=document.getElementById('custName').value.trim();
+  let addr=document.getElementById('custAddress').value.trim();
+  let phone=document.getElementById('custPhone').value.trim();
+  if(!name||!addr||!phone){alert("Please Naam, Address aur Phone likho!");return;}
+  let total=document.getElementById('totalPrice').innerText;
+  let lines=cart.map(it=>`• ${it.name} - ${it.flavor} - Qty ${it.qty} = Rs. ${it.price*it.qty}`).join('%0A');
+  let msg=`Assalam-o-Alaikum FOOD UP LAYYAH! 🍔%0A%0ANEW ORDER:%0A${lines}%0A%0ATotal: Rs. ${total}%0A%0AName: ${name}%0AAddress: ${addr}%0APhone: ${phone}`;
+  window.open(`https://wa.me/923048763901?text=${msg}`,'_blank');
+}
+updateCartUI();
+// Pehle Backup dikhao - taake Loading na rahe
+ALL_ITEMS = BACKUP_MENU; renderAll();
+document.getElementById('netStatus').innerText = "";
+</script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCIfwTUvqHLo9OMWjZNrqc3Vy2GNmiOx-Y",
+  authDomain: "foodup-layyah.firebaseapp.com",
+  databaseURL: "https://foodup-layyah-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "foodup-layyah",
+  storageBucket: "foodup-layyah.firebasestorage.app",
+  messagingSenderId: "1046233876719",
+  appId: "1:1046233876719:web:3f200a3c624526651e331a",
+  measurementId: "G-KCKGRB0LV7"
+};
+try{
+  if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+  db.ref('menu').on('value', (snap)=>{
+    if(!snap.exists()) return;
+    let live = [];
+    snap.forEach(child=>{
+      let item = child.val();
+      if(!item || !item.name) return;
+      live.push({name:item.name, price:item.price, category:item.category||"Burgers", desc:item.desc||"", flavors:item.flavors||"Classic"});
+    });
+    if(live.length>0){
+      ALL_ITEMS = live; renderAll();
+      document.getElementById('netStatus').innerText = "";
+    }
+  }, (err)=>{
+    document.getElementById('netStatus').innerText = "";
+  });
+}catch(e){
+  document.getElementById('netStatus').innerText = "";
+}
+</script>
+</body>
+</html>

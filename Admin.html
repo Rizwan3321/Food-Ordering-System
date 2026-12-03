@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - FOOD UP</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+</head>
+<body class="bg-orange-50 pb-10">
+<div id="loginBox" class="bg-white p-6 rounded-2xl shadow max-w-sm mx-auto mt-16">
+  <h1 class="text-2xl font-bold text-center">FOOD UP</h1>
+  <p class="text-center text-sm text-gray-500">Admin Login</p>
+  <input id="ownerPass" type="password" placeholder="Owner Password" class="w-full border p-3 rounded-xl mt-4">
+  <button onclick="checkOwner()" class="w-full bg-black text-white p-3 rounded-xl mt-3 font-bold">Open Panel</button>
+  <p id="loginMsg" class="text-center text-red-500 text-sm mt-2"></p>
+</div>
+<div id="panel" class="hidden max-w-2xl mx-auto">
+  <div class="bg-orange-600 text-white p-4 sticky top-0 z-10 shadow">
+    <div class="flex justify-between items-center">
+      <div><h1 class="text-2xl font-bold">🍔 FOOD UP</h1><p class="text-xs opacity-80">Layyah - Fresh & Fast</p></div>
+      <button onclick="location.reload()" class="text-xs underline">Logout</button>
+    </div>
+  </div>
+  <div class="p-4">
+    <button onclick="seedFullMenu()" class="w-full bg-green-600 text-white p-3 rounded-xl font-bold shadow">✨ Add full Menu</button>
+    <p id="seedMsg" class="text-center text-sm mt-1 text-green-600 font-bold"></p>
+    <button onclick="fixCategories()" class="w-full bg-blue-600 text-white p-3 rounded-xl font-bold shadow mt-2">🔧 Show Categories</button>
+    <p id="fixMsg" class="text-center text-sm mt-1 text-blue-600 font-bold"></p>
+    <button onclick="deleteDuplicates()" class="w-full bg-red-600 text-white p-3 rounded-xl font-bold shadow mt-2">🧹 Remove Duplicate</button>
+    <p id="dupMsg" class="text-center text-sm mt-1 text-red-600 font-bold"></p>
+    <div class="bg-white p-4 rounded-2xl shadow mt-4">
+      <h2 class="font-bold text-lg">➕ Add New Items</h2>
+      <label class="text-sm font-bold text-gray-600">Select Category :</label>
+      <select id="itemCategory" class="w-full border p-3 rounded-xl mt-1 bg-yellow-50 font-bold">
+        <option value="Deals">🎉 Deals</option>
+        <option value="Burgers" selected>🍔 Burgers</option>
+        <option value="Sandwiches">🥪 Sandwiches</option>
+        <option value="Snacks">🍟 Snacks / Fries</option>
+        <option value="Fried Chicken">🍗 Fried Chicken / Wings</option>
+        <option value="Pasta">🍝 Pasta</option>
+        <option value="Pizza">🍕 Pizza</option>
+        <option value="Drinks">🥤 Drinks</option>
+      </select>
+      <input id="itemName" placeholder="Name" class="w-full border p-3 rounded-xl mt-2">
+      <input id="itemPrice" type="number" placeholder="Price" class="w-full border p-3 rounded-xl mt-2">
+      <input id="itemFlavors" placeholder="Flavors - like Classic, Cheese, Spicy" class="w-full border p-3 rounded-xl mt-2 bg-blue-50">
+      <p class="text-xs text-gray-500 mt-1"></p>
+      <input id="itemImg" placeholder="Photo Link (Optional)" class="w-full border p-3 rounded-xl mt-2">
+      <button onclick="addItem()" class="w-full bg-orange-600 text-white p-3 rounded-xl mt-3 font-bold">Add</button>
+      <p id="addMsg" class="text-center text-sm mt-1"></p>
+    </div>
+    <div class="flex gap-2 overflow-x-auto mt-5 pb-1">
+      <button onclick="setFilter('ALL')" class="filterBtn bg-black text-white px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap">ALL</button>
+      <button onclick="setFilter('Deals')" class="filterBtn bg-white px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap">Deals</button>
+      <button onclick="setFilter('Burgers')" class="filterBtn bg-white px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap">Burgers</button>
+      <button onclick="setFilter('Sandwiches')" class="filterBtn bg-white px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap">Sandwiches</button>
+      <button onclick="setFilter('Snacks')" class="filterBtn bg-white px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap">Snacks</button>
+      <button onclick="setFilter('Fried Chicken')" class="filterBtn bg-white px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap">Wings</button>
+      <button onclick="setFilter('Pasta')" class="filterBtn bg-white px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap">Pasta</button>
+      <button onclick="setFilter('Pizza')" class="filterBtn bg-white px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap">Pizza</button>
+      <button onclick="setFilter('Drinks')" class="filterBtn bg-white px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap">Drinks</button>
+    </div>
+    <h2 class="font-bold text-xl mt-3">📋 Menu - Total: <span id="totalCount">0</span></h2>
+    <div id="list" class="grid grid-cols-2 gap-3 mt-3"><p class="col-span-2 text-center text-gray-500">Menu is Loading...</p></div>
+  </div>
+</div>
+<div id="editBox" class="hidden fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50">
+  <div class="bg-white p-5 rounded-2xl w-full max-w-sm">
+    <h2 class="font-bold text-lg">✏️ Edit </h2>
+    <img id="editPreview" class="w-full h-32 object-cover rounded-xl mt-3 bg-gray-100">
+    <label class="text-sm font-bold">Category:</label>
+    <select id="editCategory" class="w-full border p-3 rounded-xl mt-1 bg-yellow-50 font-bold">
+      <option value="Deals">Deals</option><option value="Burgers">Burgers</option><option value="Sandwiches">Sandwiches</option><option value="Snacks">Snacks</option><option value="Fried Chicken">Fried Chicken</option><option value="Pasta">Pasta</option><option value="Pizza">Pizza</option><option value="Drinks">Drinks</option>
+    </select>
+    <input id="editName" class="w-full border p-3 rounded-xl mt-3">
+    <input id="editPrice" type="number" class="w-full border p-3 rounded-xl mt-2">
+    <input id="editFlavors" placeholder="Flavors - Classic, Cheese, Spicy" class="w-full border p-3 rounded-xl mt-2 bg-blue-50">
+    <input id="editImg" placeholder="Photo Link" oninput="document.getElementById('editPreview').src=this.value" class="w-full border p-3 rounded-xl mt-2">
+    <input type="hidden" id="editKey">
+    <button onclick="saveEdit()" class="w-full bg-green-600 text-white p-3 rounded-xl mt-3 font-bold">Save ✅</button>
+    <button onclick="closeEdit()" class="w-full bg-gray-200 p-3 rounded-xl mt-2">Cancel</button>
+  </div>
+</div>
+<script>
+const firebaseConfig = { apiKey: "AIzaSyCIfwTUvqHLo9OMWjZNrqc3Vy2GNmiOx-Y", authDomain: "foodup-layyah.firebaseapp.com", databaseURL: "https://foodup-layyah-default-rtdb.asia-southeast1.firebasedatabase.app", projectId: "foodup-layyah", storageBucket: "foodup-layyah.firebasestorage.app", messagingSenderId: "1046233876719", appId: "1:1046233876719:web:3f200a3c624526651e331a", measurementId: "G-KCKGRB0LV7" };
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const OWNER_PASSWORD = "layyah123";
+let currentFilter = 'ALL';
+let allItems = [];
+const FULL_MENU = [
+  {cat:"Deals", name:"Birthday Deal - 2 Large Pizza, 20 Hot Wings, 1.5 Ltr Drink + Gift", price:"4800", flavors:"Chicken Tikka,Chicken Fajita,Cheese Lover,BBQ Blast"},
+  {cat:"Deals", name:"Yari Deal - 1 Medium Pizza, 1 Zinger, 5 Nuggets, 5 Hot Wings, 1 Fries, 1 Ltr Drink", price:"2450", flavors:"Chicken Tikka,Chicken Fajita,Cheese Lover"},
+  {cat:"Deals", name:"Student Deal - 1 Small Pizza, 1 Zinger, 1 Fries, 0.5 Ltr Drink", price:"1200", flavors:"Chicken Tikka,Chicken Fajita,Cheese Lover"},
+  {cat:"Deals", name:"Pizza Party - 2 Large Pizza, 1.5 Ltr Drink", price:"3200", flavors:"Chicken Tikka,Chicken Fajita,Cheese Lover,BBQ Blast"},
+  {cat:"Deals", name:"Zinger Party - 5 Zinger Burger, 1 Family Fries, 5 Wings, 1.5 Ltr Drink", price:"2650", flavors:"Classic Zinger,Cheesy Zinger,Spicy Zinger"},
+  {cat:"Deals", name:"Foodup Plater - 3 Hot Wings, 3 Nuggets, 3 Donuts, 1 Chicken Piece, 1 Fries", price:"1050", flavors:"Hot & Spicy,BBQ,Crispy"},
+  {cat:"Burgers", name:"Beef Burger", price:"650", flavors:"Classic,Cheese,Double Patty,Spicy Mayo"},
+  {cat:"Burgers", name:"Nawabi Burger", price:"500", flavors:"Classic,Cheese,Malai Boti"},
+  {cat:"Burgers", name:"Zinger Burger", price:"370", flavors:"Classic,Cheese,Spicy,Garlic Mayo"},
+  {cat:"Burgers", name:"Zinger Burger + Cheese", price:"430", flavors:"Cheddar,Mozzarella,Double Cheese"},
+  {cat:"Burgers", name:"Patty Burger", price:"250", flavors:"Chicken Patty,Beef Patty,Crispy"},
+  {cat:"Burgers", name:"Zinger Tower Burger", price:"500", flavors:"Classic Tower,Cheese Tower,Spicy Tower"},
+  {cat:"Burgers", name:"Zinger Tower Burger with Cheese", price:"600", flavors:"Cheddar,Mozzarella,Double Cheese"},
+  {cat:"Burgers", name:"Chapli Burger", price:"300", flavors:"Chapli Classic,Chapli Cheese,Chapli Spicy"},
+  {cat:"Burgers", name:"Mighty Burger", price:"500", flavors:"Mighty Classic,Mighty Cheese,Mighty Double"},
+  {cat:"Sandwiches", name:"Khumera Sandwich", price:"700", flavors:"Chicken,Beef,Cheese,Grilled"},
+  {cat:"Sandwiches", name:"Club Sandwich", price:"400", flavors:"Chicken,Egg,Cheese,Grilled"},
+  {cat:"Snacks", name:"Regular Fries", price:"200", flavors:"Plain Salted,Masala,Peri Peri,Cheese,Garlic Mayo"},
+  {cat:"Snacks", name:"Large / Family Fries", price:"350", flavors:"Plain Salted,Masala,Peri Peri,Cheese,Garlic Mayo"},
+  {cat:"Snacks", name:"Loaded Fries (Small)", price:"500", flavors:"Chicken Loaded,Cheese Loaded,Malai Boti Loaded,BBQ Loaded"},
+  {cat:"Snacks", name:"Loaded Fries (Large)", price:"700", flavors:"Chicken Loaded,Cheese Loaded,Malai Boti Loaded,BBQ Loaded"},
+  {cat:"Snacks", name:"Dip Sauce / Mayo", price:"50", flavors:"Garlic Mayo,Spicy Mayo,Ketchup,BBQ Sauce,Mustard"},
+  {cat:"Fried Chicken", name:"5 Hot Wings", price:"350", flavors:"Hot & Spicy,BBQ,Honey Mustard,Peri Peri"},
+  {cat:"Fried Chicken", name:"10 Hot Wings", price:"700", flavors:"Hot & Spicy,BBQ,Honey Mustard,Peri Peri"},
+  {cat:"Fried Chicken", name:"5 Nuggets", price:"350", flavors:"Chicken Nuggets,Spicy Nuggets,Cheese Nuggets"},
+  {cat:"Fried Chicken", name:"10 Nuggets", price:"700", flavors:"Chicken Nuggets,Spicy Nuggets,Cheese Nuggets"},
+  {cat:"Fried Chicken", name:"5 Donuts", price:"350", flavors:"Chicken Donuts,Cheese Donuts,Spicy Donuts"},
+  {cat:"Fried Chicken", name:"1 Chicken Piece", price:"260", flavors:"Crispy,Spicy,BBQ"},
+  {cat:"Fried Chicken", name:"5 Chicken Fries", price:"300", flavors:"Classic,Spicy,Cheesy"},
+  {cat:"Fried Chicken", name:"5 Chicken Popers", price:"300", flavors:"Classic,Spicy,Cheese"},
+  {cat:"Fried Chicken", name:"Chicken Bread", price:"650", flavors:"Chicken,Cheese Chicken,Malai Boti"},
+  {cat:"Fried Chicken", name:"Doner", price:"750", flavors:"Chicken Doner,Beef Doner,Cheese Doner"},
+  {cat:"Pasta", name:"Lazania Pasta (Small)", price:"650", flavors:"Chicken Lazania,Cheese Lazania,BBQ Lazania"},
+  {cat:"Pasta", name:"Lazania Pasta (Large)", price:"900", flavors:"Chicken Lazania,Cheese Lazania,BBQ Lazania"},
+  {cat:"Pasta", name:"Al Faredo Pasta (Small)", price:"550", flavors:"Chicken Al Faredo,Creamy,Cheese"},
+  {cat:"Pasta", name:"Al Faredo Pasta (Large)", price:"750", flavors:"Chicken Al Faredo,Creamy,Cheese"},
+  {cat:"Pasta", name:"Crunchy Pasta (Small)", price:"500", flavors:"Chicken Crunchy,Cheese Crunchy,Spicy Crunchy"},
+  {cat:"Pasta", name:"Crunchy Pasta (Large)", price:"700", flavors:"Chicken Crunchy,Cheese Crunchy,Spicy Crunchy"},
+  {cat:"Pasta", name:"Flaming Pasta (Small)", price:"500", flavors:"Chicken Flaming,Spicy Flaming,Cheese Flaming"},
+  {cat:"Pasta", name:"Flaming Pasta (Large)", price:"700", flavors:"Chicken Flaming,Spicy Flaming,Cheese Flaming"},
+  {cat:"Pizza", name:"Chicken Tikka Pizza (Small)", price:"750", flavors:"Chicken Tikka,Chicken Fajita,Cheese Lover,BBQ Blast"},
+  {cat:"Pizza", name:"Chicken Tikka Pizza (Medium)", price:"1200", flavors:"Chicken Tikka,Chicken Fajita,Cheese Lover,BBQ Blast"},
+  {cat:"Pizza", name:"Chicken Tikka Pizza (Large)", price:"1800", flavors:"Chicken Tikka,Chicken Fajita,Cheese Lover,BBQ Blast"},
+  {cat:"Pizza", name:"Chicken Fajita Pizza (Small)", price:"800", flavors:"Chicken Tikka,Chicken Fajita,Cheese Lover,BBQ Blast"},
+  {cat:"Pizza", name:"Chicken Fajita Pizza (Medium)", price:"1300", flavors:"Chicken Tikka,Chicken Fajita,Cheese Lover,BBQ Blast"},
+  {cat:"Pizza", name:"Chicken Fajita Pizza (Large)", price:"1900", flavors:"Chicken Tikka,Chicken Fajita,Cheese Lover,BBQ Blast"},
+  {cat:"Pizza", name:"Cheese Lover Pizza (Medium)", price:"1100", flavors:"Chicken Tikka,Chicken Fajita,Cheese Lover,BBQ Blast"},
+  {cat:"Drinks", name:"Cold Drink 0.5 Ltr", price:"150", flavors:"Pepsi,Coca Cola,7up,Dew"},
+  {cat:"Drinks", name:"Cold Drink 1 Ltr", price:"220", flavors:"Pepsi,Coca Cola,7up,Dew"},
+  {cat:"Drinks", name:"Cold Drink 1.5 Ltr", price:"300", flavors:"Pepsi,Coca Cola,7up,Dew"},
+];
+function checkOwner(){ if(document.getElementById('ownerPass').value === OWNER_PASSWORD){ document.getElementById('loginBox').classList.add('hidden'); document.getElementById('panel').classList.remove('hidden'); loadMenu(); } else { document.getElementById('loginMsg').innerText = "Galat Password!"; } }
+function setFilter(cat){ currentFilter = cat; renderList(); document.querySelectorAll('.filterBtn').forEach(b=>{ let isActive = b.getAttribute('onclick').includes("'"+cat+"'"); b.className = isActive ? 'filterBtn bg-black text-white px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap' : 'filterBtn bg-white px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap'; }); }
+function getCorrectCategory(name){ let n = name.toLowerCase(); if(n.includes("deal") || n.includes("plater") || n.includes("party")) return "Deals"; if(n.includes("pizza")) return "Pizza"; if(n.includes("burger")) return "Burgers"; if(n.includes("sandwich")) return "Sandwiches"; if(n.includes("pasta") || n.includes("lazania") || n.includes("faredo") || n.includes("flaming")) return "Pasta"; if(n.includes("drink") || n.includes("ltr")) return "Drinks"; if(n.includes("fries") || n.includes("sauce") || n.includes("mayo")) return "Snacks"; if(n.includes("wings") || n.includes("nugget") || n.includes("donut") || n.includes("chicken piece") || n.includes("poper") || n.includes("chicken bread") || n.includes("doner")) return "Fried Chicken"; return null; }
+async function fixCategories(){ if(!confirm("Saari Categories theek kar dun?")) return; document.getElementById('fixMsg').innerText = "Theek ho raha hai..."; const snap = await db.ref('menu').once('value'); let fixed = 0; let promises = []; snap.forEach(child=>{ let item = child.val(); let correct = getCorrectCategory(item.name || ""); if(correct && correct !== item.category){ promises.push(db.ref('menu/'+child.key).update({category: correct})); fixed++; } }); await Promise.all(promises); document.getElementById('fixMsg').innerText = "✅ Ho Gaya! " + fixed + " Item Theek Hue."; }
+async function seedFullMenu(){ const snap = await db.ref('menu').once('value'); let existingNames = []; if(snap.exists()){ snap.forEach(child => { existingNames.push(child.val().name.trim().toLowerCase()); }); } if(existingNames.length >= 50){ document.getElementById('seedMsg').innerText = "⚠️ Menu Pehle Se Add Hai!"; return; } if(!confirm("Sara menu add kar dun?")) return; document.getElementById('seedMsg').innerText = "Add ho raha hai..."; let added = 0; for(let item of FULL_MENU){ if(existingNames.includes(item.name.trim().toLowerCase())){ continue; } await db.ref('menu').push({name:item.name, price:item.price, category:item.cat, flavors:item.flavors, img:""}); added++; } document.getElementById('seedMsg').innerText = "✅ Ho Gaya! " + added + " Naye Item Add Hue."; }
+async function addItem(){ const cat = document.getElementById('itemCategory').value; const name = document.getElementById('itemName').value.trim(); const price = document.getElementById('itemPrice').value.trim(); const flavors = document.getElementById('itemFlavors').value.trim(); const img = document.getElementById('itemImg').value.trim(); if(!name || !price){ alert("Naam Aur Price Likho"); return; } await db.ref('menu').push({ name, price, category: cat, flavors: flavors || "Classic", img: img || "" }); document.getElementById('itemName').value=""; document.getElementById('itemPrice').value=""; document.getElementById('itemFlavors').value=""; document.getElementById('itemImg').value=""; document.getElementById('addMsg').innerText = "✅ " + cat + " me Add Ho Gaya! Flavors: " + (flavors || "Classic"); }
+function loadMenu(){ db.ref('menu').on('value', (snap)=>{ allItems = []; if(!snap.exists()){ document.getElementById('list').innerHTML="<p class='col-span-2 text-center bg-white p-4 rounded-xl'>Menu Khali Hai.</p>"; document.getElementById('totalCount').innerText=0; return; } snap.forEach((child)=>{ let item=child.val(); item.key=child.key; if(!item.category) item.category="Burgers"; allItems.push(item); }); renderList(); }); }
+function renderList(){ const list = document.getElementById('list'); list.innerHTML=""; let filtered = currentFilter==='ALL' ? allItems : allItems.filter(i=> (i.category || "").toString().toLowerCase().trim() === currentFilter.toString().toLowerCase().trim()); document.getElementById('totalCount').innerText = filtered.length; if(filtered.length===0){ list.innerHTML="<p class='col-span-2 text-center bg-white p-4 rounded-xl'>Is Category me kuch nahi hai.</p>"; return; } filtered.forEach((item)=>{ const img = item.img ? item.img : "https://via.placeholder.com/300x200?text=FOOD+UP"; const safeName = item.name.replace(/'/g, "\\'"); const safeImg = (item.img||"").replace(/'/g, "\\'"); const safeFlav = (item.flavors||"Classic").replace(/'/g, "\\'"); list.innerHTML += `<div class="bg-white rounded-2xl shadow overflow-hidden"><img src="${img}" onerror="this.src='https://via.placeholder.com/300x200?text=FOOD+UP'" class="w-full h-32 object-cover"><div class="p-3"><span class="bg-orange-100 text-orange-700 text-[10px] px-2 py-0.5 rounded-full font-bold">${item.category}</span><br><b class="text-sm">${item.name}</b><p class="text-xs text-gray-500">Flavors: ${item.flavors||"Classic"}</p><p class="text-orange-600 font-bold">Rs. ${item.price}</p><div class="grid grid-cols-2 gap-1 mt-2"><button onclick="openEdit('${item.key}', '${safeName}', '${item.price}', '${safeImg}', '${item.category}', '${safeFlav}')" class="bg-blue-500 text-white py-2 rounded-lg text-xs font-bold">Edit ✏️</button><button onclick="deleteItem('${item.key}', '${safeName}')" class="bg-red-500 text-white py-2 rounded-lg text-xs font-bold">Delete ❌</button></div></div></div>`; }); }
+function openEdit(key, name, price, img, cat, flav){ document.getElementById('editKey').value=key; document.getElementById('editName').value=name; document.getElementById('editPrice').value=price; document.getElementById('editImg').value=img; document.getElementById('editFlavors').value=flav||"Classic"; document.getElementById('editCategory').value=cat||"Burgers"; document.getElementById('editPreview').src=img||"https://via.placeholder.com/300x200?text=FOOD+UP"; document.getElementById('editBox').classList.remove('hidden'); }
+function closeEdit(){ document.getElementById('editBox').classList.add('hidden'); }
+async function saveEdit(){ const key=document.getElementById('editKey').value; const name=document.getElementById('editName').value.trim(); const price=document.getElementById('editPrice').value.trim(); const img=document.getElementById('editImg').value.trim(); const cat=document.getElementById('editCategory').value; const flavors=document.getElementById('editFlavors').value.trim() || "Classic"; if(!name||!price){alert("Naam Aur Price Likho"); return;} await db.ref('menu/'+key).update({name, price, img, category:cat, flavors}); closeEdit(); }
+function deleteItem(key, name){ if(confirm(name+" ko delete karna hai?")){ db.ref('menu/'+key).remove(); } }
+async function deleteDuplicates(){ if(!confirm("Saare Duplicate Item delete kar dun?")) return; document.getElementById('dupMsg').innerText = "Saaf ho raha hai..."; const snap = await db.ref('menu').once('value'); let seen = {}; let toDelete = []; snap.forEach(child => { let name = child.val().name.trim().toLowerCase(); if(seen[name]){ toDelete.push(child.key); } else { seen[name] = true; } }); for(let key of toDelete){ await db.ref('menu/' + key).remove(); } document.getElementById('dupMsg').innerText = "✅ Done! " + toDelete.length + " Duplicate Delete Kar Diye."; }
+</script>
+</body>
+</html>

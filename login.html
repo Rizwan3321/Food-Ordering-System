@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Login - FOOD UP LAYYAH</title>
+<style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#fff7ed;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:15px}.box{background:#fff;width:380px;padding:25px;border-radius:15px;box-shadow:0 5px 20px rgba(0,0,0,0.1)}h1{text-align:center;color:#d92d20}label{font-weight:bold;font-size:14px;display:block;margin-top:12px}input{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-top:5px}.pass-box{position:relative}.eye{position:absolute;right:10px;top:10px;font-size:20px;cursor:pointer;background:none;border:none}.btn{width:100%;padding:13px;background:#d92d20;color:#fff;border:none;border-radius:8px;font-weight:bold;margin-top:20px;cursor:pointer}.msg{margin-top:12px;text-align:center;font-weight:bold}.success{color:green}.error{color:red}</style>
+</head>
+<body>
+<div class="box">
+  <h1>🍔 FOOD UP LAYYAH</h1><p style="text-align:center;color:#666;margin:8px 0 15px">Start Login - Then Order Now</p>
+  <div id="welcomeNew" style="display:none;background:#e8ffe8;padding:10px;border-radius:8px;text-align:center;color:green;font-weight:bold;margin-bottom:10px">✅ Registeration Successful Now Login 👇</div>
+  <label>Mobile Number</label><input type="text" id="loginPhone" placeholder="">
+  <label>Password</label><div class="pass-box"><input type="password" id="loginPass" placeholder="Password"><button class="eye" onclick="togglePass('loginPass',this)">👁️</button></div>
+  <button class="btn" onclick="doLogin()">🔓 Login</button>
+  <div class="msg" id="loginMsg"></div>
+  <p style="text-align:center;margin-top:15px">New User? <a href="register.html">Register</a></p>
+</div>
+<script>
+function togglePass(id,btn){let i=document.getElementById(id);if(i.type==="password"){i.type="text";btn.innerText="🙈"}else{i.type="password";btn.innerText="👁️"}}
+// Agar register se aaya hai to number auto bhar do aur message dikhao
+let params = new URLSearchParams(window.location.search);
+if(params.get("new")){
+  document.getElementById("loginPhone").value = params.get("new");
+  document.getElementById("welcomeNew").style.display = "block";
+}
+function doLogin(){
+  let phone=document.getElementById("loginPhone").value.trim();
+  let pass=document.getElementById("loginPass").value.trim();
+  let msg=document.getElementById("loginMsg");
+  if(!phone||!pass){msg.innerText="❌ Number aur Password likho!";msg.className="msg error";return;}
+  let users=JSON.parse(localStorage.getItem("foodup_users")||"{}");
+  if(!users[phone]){msg.innerText="❌User does not exist.";msg.className="msg error";return;}
+  if(users[phone].pass!==pass){msg.innerText="❌ Password galat hai!";msg.className="msg error";return;}
+  localStorage.setItem("foodup_loggedin",phone);
+  msg.innerText="✅ Login Successful! Welcome "+users[phone].name+"...";msg.className="msg success";
+  setTimeout(()=>{ window.location.href="index.html"; },1000);
+}
+</script>
+</body>
+</html>
